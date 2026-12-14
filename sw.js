@@ -1,4 +1,4 @@
-const CACHE_NAME = 'viva-messenger-v1';
+const CACHE_NAME = 'viva-messenger-v2';
 const ASSETS = [
   "./",
   "./index.html",

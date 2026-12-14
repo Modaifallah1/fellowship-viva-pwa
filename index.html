@@ -20,8 +20,8 @@
       color: #0f172a;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
     .hidden { display: none !important; }
 
@@ -262,28 +262,67 @@
     .msg-right { justify-content: flex-end; }
     .msg-center { justify-content: center; }
     .bubble {
-      max-width: 92%;
-      padding: 12px 15px;
-      border-radius: 18px;
+      width: 100%;
+      max-width: 98%;
+      padding: 14px 16px;
+      border-radius: 16px;
       font-size: 15px;
-      line-height: 1.5;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      line-height: 1.55;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
       word-wrap: break-word;
     }
-    .bubble-examiner { background: #ffffff; border: 1px solid #bfdbfe; border-top-left-radius: 4px; }
-    .bubble-you { background: #ecfdf5; border: 1px solid #a7f3d0; border-top-right-radius: 4px; }
-    .bubble-coach { max-width: 96%; background: #fffbeb; border: 1px solid #fcd34d; font-size: 14px; }
-    .bubble-trap { max-width: 96%; background: #fef2f2; border: 1px solid #fca5a5; font-size: 14px; }
+    .bubble-examiner { background: #ffffff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-top-left-radius: 6px; }
+    .bubble-you { background: #f0fdf9; border: 1px solid #99f6e4; border-left: 4px solid #0d9488; border-top-right-radius: 6px; }
+    .bubble-coach { max-width: 98%; background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #d97706; font-size: 14.5px; }
+    .bubble-trap { max-width: 98%; background: #fef2f2; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; font-size: 14.5px; }
 
-    .lbl-blue { font-size: 12px; font-weight: 800; color: #1d4ed8; margin-bottom: 4px; }
-    .lbl-emerald { font-size: 12px; font-weight: 800; color: #047857; margin-bottom: 4px; }
-    .lbl-coach { font-size: 12px; font-weight: 800; color: #92400e; text-transform: uppercase; margin-bottom: 4px; }
-    .lbl-trap { font-size: 12px; font-weight: 800; color: #b91c1c; text-transform: uppercase; margin-bottom: 4px; }
+    .lbl-blue { font-size: 11.5px; font-weight: 800; color: #1d4ed8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .lbl-emerald { font-size: 11.5px; font-weight: 800; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .lbl-coach { font-size: 11.5px; font-weight: 800; color: #92400e; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .lbl-trap { font-size: 11.5px; font-weight: 800; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
 
-    .detail-list { margin: 4px 0 0; padding-left: 18px; }
-    .detail-list li { margin-bottom: 5px; }
+    .lead-answer {
+      font-weight: 650;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(13, 148, 136, 0.18);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+    }
+    .prompt-q {
+      display: block;
+      margin-top: 6px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .detail-list { margin: 6px 0 0; padding-left: 20px; }
+    .detail-list li { margin-bottom: 7px; padding-left: 2px; }
+    .detail-list li:last-child { margin-bottom: 0; }
+    .pt-key {
+      font-weight: 800;
+      color: #0f2942;
+      background: rgba(15, 41, 66, 0.06);
+      padding: 1px 5px;
+      border-radius: 5px;
+      margin-right: 3px;
+    }
+    .bubble-trap .pt-key { color: #991b1b; background: rgba(220, 38, 38, 0.08); }
+    .bubble-coach .pt-key { color: #92400e; background: rgba(217, 119, 6, 0.1); }
+    .hl-warn {
+      font-weight: 800;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .hl-arrow {
+      font-weight: 800;
+      color: #0f766e;
+      margin: 0 2px;
+    }
 
-    .circles-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .circles-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .c-badge {
       display: inline-flex;
       align-items: center;
@@ -375,7 +414,7 @@
         <div id="chatFeed" class="feed"></div>
 
         <div id="chatFooter" class="footer">
-          <span class="tap-cue">👆 Tap anywhere to send next reply</span>
+          <span class="tap-cue">👆 Tap anywhere to reveal next point</span>
         </div>
       </div>
     </section>
@@ -465,25 +504,125 @@
     let msgIdx = 1;
     let currentMessages = [];
 
+    function highlightInline(raw) {
+      let s = esc(raw);
+      s = s.replace(/\b(NEVER|ALWAYS|DO NOT|STRICTLY CONTRAINDICATED|CONTRAINDICATED)\b/g, '<strong class="hl-warn">$1</strong>');
+      s = s.replace(/→/g, '<span class="hl-arrow">→</span>');
+      return s;
+    }
+
+    const HEADING_RE = /(?:^|\s)((?:\d+\.\s*)?[A-Z0-9][A-Za-z0-9\s\/+\-()&'’—²³⁺⁻]{1,46}:)(?=\s|$)/g;
+
+    function splitPoints(text) {
+      const str = String(text || "").trim();
+      if (!str) return { lead: "", points: [] };
+      const matches = [];
+      HEADING_RE.lastIndex = 0;
+      let m;
+      while ((m = HEADING_RE.exec(str)) !== null) {
+        const keyStart = m.index + (m[0].length - m[1].length);
+        matches.push({ key: m[1], start: keyStart, end: HEADING_RE.lastIndex });
+      }
+      if (matches.length === 0) return { lead: str, points: [] };
+      const lead = str.slice(0, matches[0].start).trim();
+      const points = matches.map((cur, idx) => {
+        const nextStart = idx + 1 < matches.length ? matches[idx + 1].start : str.length;
+        return { key: cur.key, body: str.slice(cur.end, nextStart).trim() };
+      });
+      return { lead, points };
+    }
+
+    function mergeDetailLines(arr) {
+      const merged = [];
+      const startsHeading = (s) => /^(?:\d+\.\s*)?[A-Z0-9][A-Za-z0-9\s\/+\-()&'’—²³⁺⁻]{1,46}:(?:\s|$)/.test(s);
+      const startsBullet = (s) => /^(?:\d+\.|[•\-→*])\s/.test(s);
+      for (const raw of arr) {
+        const cur = String(raw || "").trim();
+        if (!cur) continue;
+        if (merged.length === 0) {
+          merged.push(cur);
+          continue;
+        }
+        const prev = merged[merged.length - 1];
+        const prevIncomplete = /[,(\-→&/+]$/.test(prev) || (!/[.!?:)\]]$/.test(prev) && !/\b(?:mmHg|cm²|PASP|MVA)\b$/.test(prev));
+        const isTableRow = /^(?:Normal|Mild|Moderate|Severe|Stage|Grade|Feature)\b/.test(cur);
+        const curContinuation = /^[a-z)%²³]/.test(cur) || (prevIncomplete && !startsHeading(cur) && !startsBullet(cur) && !isTableRow);
+        if (curContinuation && !startsHeading(cur)) {
+          merged[merged.length - 1] = prev + (prev.endsWith("-") ? "" : " ") + cur;
+        } else {
+          merged.push(cur);
+        }
+      }
+      return merged;
+    }
+
+    function formatBulletItem(text) {
+      const m = String(text || "").match(/^((?:\d+\.\s*)?[A-Z0-9][A-Za-z0-9\s\/+\-()&'’—²³⁺⁻]{1,48}:)(?:\s+(.*))?$/);
+      if (m) {
+        const rest = m[2] ? highlightInline(m[2]) : "";
+        return `<strong class="pt-key">${esc(m[1])}</strong>${rest}`;
+      }
+      const numM = String(text || "").match(/^(\d+\.)\s+(.*)$/);
+      if (numM) {
+        return `<strong class="pt-key">${esc(numM[1])}</strong>${highlightInline(numM[2])}`;
+      }
+      return highlightInline(text);
+    }
+
+    function formatPrompt(qObj) {
+      let p = String(qObj.prompt || "").trim();
+      if (qObj.tag && p.startsWith(qObj.tag)) {
+        p = p.slice(qObj.tag.length).trim();
+      }
+      const qMatch = p.match(/^(.*?)([^.?!]*\?)$/);
+      if (qMatch && qMatch[1].trim()) {
+        return `${highlightInline(qMatch[1].trim())}<span class="prompt-q">${highlightInline(qMatch[2].trim())}</span>`;
+      }
+      return highlightInline(p);
+    }
+
+    function formatOpener(text) {
+      const { lead, points } = splitPoints(text);
+      let html = "";
+      if (lead) {
+        html += `<div class="lead-answer">${highlightInline(lead)}</div>`;
+      }
+      if (points.length) {
+        html += `<ul class="detail-list">${points.map(pt =>
+          `<li><strong class="pt-key">${esc(pt.key)}</strong>${highlightInline(pt.body)}</li>`
+        ).join("")}</ul>`;
+      }
+      return html || highlightInline(text);
+    }
+
+    function formatSubPoints(text) {
+      const { lead, points } = splitPoints(text);
+      if (!points.length) return highlightInline(text);
+      let out = lead ? `<div>${highlightInline(lead)}</div>` : "";
+      out += `<ul class="detail-list">${points.map(pt =>
+        `<li><strong class="pt-key">${esc(pt.key)}</strong>${highlightInline(pt.body)}</li>`
+      ).join("")}</ul>`;
+      return out;
+    }
+
     function buildMessages(qObj) {
       const msgs = [];
       msgs.push({
         role: "examiner",
-        html: `<div class="lbl-blue">Examiner • ${esc(qObj.id)}${qObj.tag ? " — " + esc(qObj.tag) : ""}</div>${esc(qObj.prompt)}`
+        html: `<div class="lbl-blue">Examiner • ${esc(qObj.id)}${qObj.tag ? " — " + esc(qObj.tag) : ""}</div>${formatPrompt(qObj)}`
       });
 
       if (qObj.opener) {
         msgs.push({
           role: "you",
-          html: `<div class="lbl-emerald">Your Viva Answer (Opener)</div>${esc(qObj.opener)}`
+          html: `<div class="lbl-emerald">Viva Answer (Core Summary &amp; Main Points)</div>${formatOpener(qObj.opener)}`
         });
       }
 
       if ((qObj.details && qObj.details.length) || (qObj.circles && qObj.circles.length)) {
         const colors = ["c-red", "c-amber", "c-blue"];
-        // Split details into chunks of max 5 lines so bubbles stay punchy
-        const details = qObj.details || [];
-        const chunkSize = 5;
+        const details = mergeDetailLines(qObj.details || []);
+        const chunkSize = 6;
         if (details.length === 0) {
           const badges = qObj.circles.map((c, idx) => `<span class="c-badge ${colors[idx % 3]}">● ${esc(c)}</span>`).join("");
           msgs.push({ role: "you", html: `<div class="lbl-emerald">Memory Circles</div><div class="circles-wrap">${badges}</div>` });
@@ -491,7 +630,7 @@
           for (let i = 0; i < details.length; i += chunkSize) {
             const slice = details.slice(i, i + chunkSize);
             const isLast = i + chunkSize >= details.length;
-            const listHtml = `<ul class="detail-list">${slice.map(d => `<li>${esc(d)}</li>`).join("")}</ul>`;
+            const listHtml = `<ul class="detail-list">${slice.map(d => `<li>${formatBulletItem(d)}</li>`).join("")}</ul>`;
             const circlesHtml = (isLast && qObj.circles && qObj.circles.length)
               ? `<div class="circles-wrap">${qObj.circles.map((c, idx) => `<span class="c-badge ${colors[idx % 3]}">● ${esc(c)}</span>`).join("")}</div>`
               : "";
@@ -505,8 +644,8 @@
 
       if (qObj.why || qObj.pearl) {
         const isTrap = qObj.trap;
-        const whyPart = qObj.why ? `<p style="margin:0 0 6px;"><strong>Why?</strong> ${esc(qObj.why)}</p>` : "";
-        const pearlPart = qObj.pearl ? `<p style="margin:0;"><strong>${esc(qObj.pearlTitle || "Pearl")}:</strong> ${esc(qObj.pearl)}</p>` : "";
+        const whyPart = qObj.why ? `<div style="margin-bottom:6px;"><strong class="pt-key">Why?</strong>${formatSubPoints(qObj.why)}</div>` : "";
+        const pearlPart = qObj.pearl ? `<div><strong class="pt-key">${esc(qObj.pearlTitle || "Pearl")}:</strong>${formatSubPoints(qObj.pearl)}</div>` : "";
         msgs.push({
           role: isTrap ? "trap" : "coach",
           html: `<div class="${isTrap ? "lbl-trap" : "lbl-coach"}">${isTrap ? "⚠️ Examiner Trap &amp; Context" : "💡 Clinical Why &amp; Pearl"}</div>${whyPart}${pearlPart}`
@@ -590,7 +729,7 @@
 
       const footer = document.getElementById("chatFooter");
       if (msgIdx < currentMessages.length) {
-        footer.innerHTML = `<span class="tap-cue">👆 Tap anywhere to send next reply</span>`;
+        footer.innerHTML = `<span class="tap-cue">👆 Tap anywhere to reveal next point</span>`;
       } else if (qIdx < filteredQs.length - 1) {
         footer.innerHTML = `<span class="tap-cue" style="color:#1d4ed8">✓ ${qObj.id} Done! Tap anywhere for ${filteredQs[qIdx + 1].id} →</span>`;
       } else {
