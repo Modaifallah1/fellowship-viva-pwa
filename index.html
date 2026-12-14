@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Viva Messenger" />
+  <meta name="theme-color" content="#0f2942" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Fellowship Part 3 • Viva Messenger</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #eef2f6;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hidden { display: none !important; }
+
+    /* App Shell */
+    .app-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 12px) 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f2942, #164e63);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(15, 41, 66, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5eead4;
+    }
+    .hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 2px 0 0;
+    }
+    .hero-stat {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 8px 14px;
+      text-align: right;
+    }
+    .hero-stat-num { font-size: 16px; font-weight: 800; font-family: ui-monospace, monospace; }
+    .hero-stat-lbl { font-size: 11px; color: #cbd5e1; }
+    .pwa-tip {
+      font-size: 12px;
+      color: #ccfbf1;
+      background: rgba(13, 148, 136, 0.28);
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    /* Search Bar */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 14px;
+      color: #0f172a;
+      outline: none;
+    }
+    .search-input:focus { border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+
+    /* Lecture Grid */
+    .lec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+    .lec-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .lec-card:hover { transform: translateY(-2px); border-color: #0d9488; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+    .lec-card:active { transform: scale(0.98); }
+    .lec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lec-num {
+      background: #0f2942;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .lec-qs {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f766e;
+      font-family: ui-monospace, monospace;
+    }
+    .lec-title { font-size: 15px; font-weight: 700; color: #0f172a; line-height: 1.35; }
+    .lec-sub { font-size: 12px; color: #64748b; line-height: 1.35; }
+    .lec-prog-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .lec-prog-fill {
+      height: 100%;
+      background: #10b981;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Messenger Topbar */
+    .topbar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .controls-left, .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    select, button.ctrl-btn {
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+    select { font-weight: 600; max-width: 210px; }
+    button.ctrl-btn { font-weight: 700; }
+    button.ctrl-btn:active { transform: scale(0.96); }
+    .btn-home { background: #0f2942 !important; color: #ffffff !important; border-color: #0f2942 !important; }
+    .done-pill {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    /* Messenger Stage */
+    .stage {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      min-height: 70vh;
+      cursor: pointer;
+    }
+    .stage-header {
+      background: linear-gradient(135deg, #0f2942, #164e63);
+      color: #ffffff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #2dd4bf;
+      color: #0f2942;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topic-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .subtitle { font-size: 12px; color: #99f6e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .msg-count { font-family: ui-monospace, monospace; font-size: 12px; color: #cbd5e1; }
+    .q-badge { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    .feed {
+      flex: 1;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .footer {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .msg-row { display: flex; width: 100%; }
+    .msg-left { justify-content: flex-start; }
+    .msg-right { justify-content: flex-end; }
+    .msg-center { justify-content: center; }
+    .bubble {
+      max-width: 92%;
+      padding: 12px 15px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      word-wrap: break-word;
+    }
+    .bubble-examiner { background: #ffffff; border: 1px solid #bfdbfe; border-top-left-radius: 4px; }
+    .bubble-you { background: #ecfdf5; border: 1px solid #a7f3d0; border-top-right-radius: 4px; }
+    .bubble-coach { max-width: 96%; background: #fffbeb; border: 1px solid #fcd34d; font-size: 14px; }
+    .bubble-trap { max-width: 96%; background: #fef2f2; border: 1px solid #fca5a5; font-size: 14px; }
+
+    .lbl-blue { font-size: 12px; font-weight: 800; color: #1d4ed8; margin-bottom: 4px; }
+    .lbl-emerald { font-size: 12px; font-weight: 800; color: #047857; margin-bottom: 4px; }
+    .lbl-coach { font-size: 12px; font-weight: 800; color: #92400e; text-transform: uppercase; margin-bottom: 4px; }
+    .lbl-trap { font-size: 12px; font-weight: 800; color: #b91c1c; text-transform: uppercase; margin-bottom: 4px; }
+
+    .detail-list { margin: 4px 0 0; padding-left: 18px; }
+    .detail-list li { margin-bottom: 5px; }
+
+    .circles-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .c-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .c-red { border-color: #f87171; background: #fef2f2; color: #b91c1c; }
+    .c-amber { border-color: #fbbf24; background: #fffbeb; color: #b45309; }
+    .c-blue { border-color: #60a5fa; background: #eff6ff; color: #1d4ed8; }
+
+    .tap-cue { font-weight: 700; color: #0f766e; animation: tapPulse 1.6s ease-in-out infinite; }
+    @keyframes msgIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes tapPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .msg-anim { animation: msgIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+
+    <!-- HOMEPAGE VIEW -->
+    <section id="homeView" class="space-y-4">
+      <header class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-eyebrow">Egyptian Fellowship Part 3 • Anesthesia, SICU &amp; Pain</div>
+            <h1 class="hero-title">Viva Messenger Studio (26 Lectures)</h1>
+          </div>
+          <div class="hero-stat">
+            <div id="globalProgress" class="hero-stat-num">0 / 678</div>
+            <div class="hero-stat-lbl">Questions Completed</div>
+          </div>
+        </div>
+        <div class="pwa-tip">
+          📱 <strong>iPad Full-Screen App:</strong> Open in Safari → tap <strong>Share</strong> → <strong>Add to Home Screen</strong>. Works 100% offline!
+        </div>
+      </header>
+
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search lectures by number, topic, or doctor..." />
+      </div>
+
+      <div id="lectureGrid" class="lec-grid"></div>
+    </section>
+
+    <!-- VIVA MESSENGER VIEW -->
+    <section id="messengerView" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="topbar">
+        <div class="controls-left">
+          <button id="backHomeBtn" class="ctrl-btn btn-home">← Lectures</button>
+          <select id="filterSelect">
+            <option value="all">All Questions</option>
+            <option value="traps">Examiner Traps Only</option>
+          </select>
+          <select id="qJumpSelect"></select>
+        </div>
+        <div class="controls-right">
+          <span id="doneBadge" class="done-pill">0/0</span>
+          <button id="prevQBtn" class="ctrl-btn">← Q</button>
+          <button id="nextQBtn" class="ctrl-btn">Q →</button>
+          <button id="revealAllBtn" class="ctrl-btn">All</button>
+          <button id="replayBtn" class="ctrl-btn">↺</button>
+        </div>
+      </div>
+
+      <div id="chatStage" class="stage">
+        <div class="stage-header">
+          <div class="header-left">
+            <div id="lecAvatar" class="avatar">L15</div>
+            <div style="min-width:0">
+              <div id="chatLecTitle" class="topic-title">Lecture Title</div>
+              <div id="chatTopicSub" class="subtitle">Topic • Tap anywhere</div>
+            </div>
+          </div>
+          <div class="header-right">
+            <span id="msgCounter" class="msg-count">1/4</span>
+            <span id="chatBadge" class="q-badge">Q1</span>
+          </div>
+        </div>
+
+        <div id="chatFeed" class="feed"></div>
+
+        <div id="chatFooter" class="footer">
+          <span class="tap-cue">👆 Tap anywhere to send next reply</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="data/index.js"></script>
+  <script>
+    // Register PWA Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const STORAGE_KEY = "viva_messenger_progress_v1";
+    let progressMap = {};
+    try {
+      progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch (_) { progressMap = {}; }
+
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap)); } catch (_) {}
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    const homeView = document.getElementById("homeView");
+    const messengerView = document.getElementById("messengerView");
+
+    // Render Homepage
+    function renderHome(filterText = "") {
+      const list = window.LECTURES_INDEX || [];
+      const q = filterText.trim().toLowerCase();
+      let totalDone = 0;
+      let totalAll = 0;
+
+      list.forEach(l => {
+        totalAll += l.count;
+        totalDone += (progressMap[l.id] || []).length;
+      });
+      document.getElementById("globalProgress").textContent = `${totalDone} / ${totalAll}`;
+
+      const filteredLecs = list.filter(l =>
+        !q ||
+        l.title.toLowerCase().includes(q) ||
+        l.subtitle.toLowerCase().includes(q) ||
+        String(l.num).includes(q)
+      );
+
+      document.getElementById("lectureGrid").innerHTML = filteredLecs.map(l => {
+        const done = (progressMap[l.id] || []).length;
+        const pct = l.count ? Math.round((done / l.count) * 100) : 0;
+        return `
+          <button class="lec-card" data-lecid="${l.id}">
+            <div class="lec-top">
+              <span class="lec-num">Lecture ${String(l.num).padStart(2, "0")}</span>
+              <span class="lec-qs">${done}/${l.count} Qs</span>
+            </div>
+            <div>
+              <div class="lec-title">${esc(l.title)}</div>
+              <div class="lec-sub">${esc(l.subtitle)}</div>
+            </div>
+            <div class="lec-prog-track">
+              <div class="lec-prog-fill" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".lec-card").forEach(card => {
+        card.addEventListener("click", () => openLecture(card.dataset.lecid));
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      renderHome(e.target.value);
+    });
+
+    // Messenger State
+    let currentLec = null;
+    let filteredQs = [];
+    let qIdx = 0;
+    let msgIdx = 1;
+    let currentMessages = [];
+
+    function buildMessages(qObj) {
+      const msgs = [];
+      msgs.push({
+        role: "examiner",
+        html: `<div class="lbl-blue">Examiner • ${esc(qObj.id)}${qObj.tag ? " — " + esc(qObj.tag) : ""}</div>${esc(qObj.prompt)}`
+      });
+
+      if (qObj.opener) {
+        msgs.push({
+          role: "you",
+          html: `<div class="lbl-emerald">Your Viva Answer (Opener)</div>${esc(qObj.opener)}`
+        });
+      }
+
+      if ((qObj.details && qObj.details.length) || (qObj.circles && qObj.circles.length)) {
+        const colors = ["c-red", "c-amber", "c-blue"];
+        // Split details into chunks of max 5 lines so bubbles stay punchy
+        const details = qObj.details || [];
+        const chunkSize = 5;
+        if (details.length === 0) {
+          const badges = qObj.circles.map((c, idx) => `<span class="c-badge ${colors[idx % 3]}">● ${esc(c)}</span>`).join("");
+          msgs.push({ role: "you", html: `<div class="lbl-emerald">Memory Circles</div><div class="circles-wrap">${badges}</div>` });
+        } else {
+          for (let i = 0; i < details.length; i += chunkSize) {
+            const slice = details.slice(i, i + chunkSize);
+            const isLast = i + chunkSize >= details.length;
+            const listHtml = `<ul class="detail-list">${slice.map(d => `<li>${esc(d)}</li>`).join("")}</ul>`;
+            const circlesHtml = (isLast && qObj.circles && qObj.circles.length)
+              ? `<div class="circles-wrap">${qObj.circles.map((c, idx) => `<span class="c-badge ${colors[idx % 3]}">● ${esc(c)}</span>`).join("")}</div>`
+              : "";
+            msgs.push({
+              role: "you",
+              html: `<div class="lbl-emerald">Key Details${details.length > chunkSize ? ` (${Math.floor(i/chunkSize)+1})` : ""}</div>${listHtml}${circlesHtml}`
+            });
+          }
+        }
+      }
+
+      if (qObj.why || qObj.pearl) {
+        const isTrap = qObj.trap;
+        const whyPart = qObj.why ? `<p style="margin:0 0 6px;"><strong>Why?</strong> ${esc(qObj.why)}</p>` : "";
+        const pearlPart = qObj.pearl ? `<p style="margin:0;"><strong>${esc(qObj.pearlTitle || "Pearl")}:</strong> ${esc(qObj.pearl)}</p>` : "";
+        msgs.push({
+          role: isTrap ? "trap" : "coach",
+          html: `<div class="${isTrap ? "lbl-trap" : "lbl-coach"}">${isTrap ? "⚠️ Examiner Trap &amp; Context" : "💡 Clinical Why &amp; Pearl"}</div>${whyPart}${pearlPart}`
+        });
+      }
+
+      return msgs;
+    }
+
+    function openLecture(lecId) {
+      const oldScript = document.getElementById("lecDataScript");
+      if (oldScript) oldScript.remove();
+
+      const s = document.createElement("script");
+      s.id = "lecDataScript";
+      s.src = `data/${lecId}.js`;
+      s.onload = () => {
+        currentLec = window.LECTURE_DATA;
+        document.getElementById("filterSelect").value = "all";
+        applyQFilter();
+        homeView.classList.add("hidden");
+        messengerView.classList.remove("hidden");
+        window.scrollTo(0, 0);
+      };
+      document.body.appendChild(s);
+    }
+
+    function applyQFilter() {
+      const val = document.getElementById("filterSelect").value;
+      filteredQs = val === "traps"
+        ? currentLec.questions.filter(q => q.trap)
+        : [...currentLec.questions];
+      if (filteredQs.length === 0) filteredQs = [...currentLec.questions];
+      qIdx = 0;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      if (qIdx >= filteredQs.length) qIdx = 0;
+      if (qIdx < 0) qIdx = filteredQs.length - 1;
+      const qObj = filteredQs[qIdx];
+      currentMessages = buildMessages(qObj);
+      msgIdx = 1;
+
+      const sel = document.getElementById("qJumpSelect");
+      sel.innerHTML = filteredQs.map((q, i) => `<option value="${i}">${q.id}${q.trap ? " ⚠️" : ""}</option>`).join("");
+      sel.value = qIdx;
+
+      document.getElementById("lecAvatar").textContent = `L${currentLec.num}`;
+      document.getElementById("chatLecTitle").textContent = currentLec.title;
+      document.getElementById("chatTopicSub").textContent = qObj.topic || currentLec.subtitle;
+      renderMessages();
+    }
+
+    function bubbleHtml(m) {
+      if (m.role === "examiner") return `<div class="msg-anim msg-row msg-left"><div class="bubble bubble-examiner">${m.html}</div></div>`;
+      if (m.role === "you") return `<div class="msg-anim msg-row msg-right"><div class="bubble bubble-you">${m.html}</div></div>`;
+      if (m.role === "trap") return `<div class="msg-anim msg-row msg-center"><div class="bubble bubble-trap">${m.html}</div></div>`;
+      return `<div class="msg-anim msg-row msg-center"><div class="bubble bubble-coach">${m.html}</div></div>`;
+    }
+
+    function renderMessages() {
+      const qObj = filteredQs[qIdx];
+      document.getElementById("chatBadge").textContent = qObj.id;
+      document.getElementById("msgCounter").textContent = `${msgIdx}/${currentMessages.length}`;
+
+      const feed = document.getElementById("chatFeed");
+      feed.innerHTML = currentMessages.slice(0, msgIdx).map(bubbleHtml).join("");
+
+      if (msgIdx >= currentMessages.length) {
+        const doneArr = progressMap[currentLec.id] || [];
+        if (!doneArr.includes(qObj.id)) {
+          doneArr.push(qObj.id);
+          progressMap[currentLec.id] = doneArr;
+          saveProgress();
+        }
+      }
+
+      const doneCount = (progressMap[currentLec.id] || []).length;
+      document.getElementById("doneBadge").textContent = `${doneCount}/${currentLec.questions.length}`;
+
+      const footer = document.getElementById("chatFooter");
+      if (msgIdx < currentMessages.length) {
+        footer.innerHTML = `<span class="tap-cue">👆 Tap anywhere to send next reply</span>`;
+      } else if (qIdx < filteredQs.length - 1) {
+        footer.innerHTML = `<span class="tap-cue" style="color:#1d4ed8">✓ ${qObj.id} Done! Tap anywhere for ${filteredQs[qIdx + 1].id} →</span>`;
+      } else {
+        footer.innerHTML = `<span style="font-weight:700;color:#047857">✓ Lecture Complete! Tap anywhere to loop to ${filteredQs[0].id}</span>`;
+      }
+
+      if (feed.lastElementChild) {
+        feed.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function advance() {
+      if (msgIdx < currentMessages.length) {
+        msgIdx++;
+        renderMessages();
+      } else {
+        qIdx = (qIdx + 1) % filteredQs.length;
+        loadQuestion();
+      }
+    }
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      messengerView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+      renderHome(document.getElementById("searchInput").value);
+    });
+
+    document.getElementById("filterSelect").addEventListener("change", applyQFilter);
+    document.getElementById("qJumpSelect").addEventListener("change", (e) => {
+      qIdx = Number(e.target.value);
+      loadQuestion();
+    });
+    document.getElementById("prevQBtn").addEventListener("click", () => { qIdx--; loadQuestion(); });
+    document.getElementById("nextQBtn").addEventListener("click", () => { qIdx++; loadQuestion(); });
+    document.getElementById("replayBtn").addEventListener("click", () => { msgIdx = 1; renderMessages(); });
+    document.getElementById("revealAllBtn").addEventListener("click", () => { msgIdx = currentMessages.length; renderMessages(); });
+    document.getElementById("chatStage").addEventListener("click", advance);
+
+    document.addEventListener("keydown", (e) => {
+      if (!messengerView.classList.contains("hidden") && (e.code === "Space" || e.code === "ArrowRight") && e.target.tagName !== "SELECT" && e.target.tagName !== "BUTTON") {
+        e.preventDefault();
+        advance();
+      }
+    });
+
+    renderHome();
+  </script>
+</body>
+</html>
